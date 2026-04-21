@@ -1,0 +1,18 @@
+# OS/editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Local runtime output
+*.log
+dist/
+build/
+node_modules/
+
+# Local app/browser exports
+qatar-hr-*.json
+qatar-hr-*.csv
+*-wps-*.csv
+*-leave-requests.csv
+*-document-expiry.csv

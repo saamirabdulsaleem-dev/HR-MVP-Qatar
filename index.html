@@ -1,0 +1,411 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Qatar HR Operations</title>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar" aria-label="Primary navigation">
+        <div class="brand">
+          <div class="brand-mark">HR</div>
+          <div>
+            <strong>Qatar HR</strong>
+            <span>People operations</span>
+          </div>
+        </div>
+        <nav class="nav-list">
+          <button class="nav-item active" data-view="dashboard" title="Dashboard">
+            <span class="icon">⌂</span><span>Dashboard</span>
+          </button>
+          <button class="nav-item" data-view="people" title="Employees">
+            <span class="icon">☷</span><span>Employees</span>
+          </button>
+          <button class="nav-item" data-view="leave" title="Leave">
+            <span class="icon">◴</span><span>Leave</span>
+          </button>
+          <button class="nav-item" data-view="payroll" title="Payroll">
+            <span class="icon">﷼</span><span>Payroll</span>
+          </button>
+          <button class="nav-item" data-view="documents" title="Documents">
+            <span class="icon">▣</span><span>Documents</span>
+          </button>
+          <button class="nav-item" data-view="settlement" title="Settlement">
+            <span class="icon">∑</span><span>Settlement</span>
+          </button>
+          <button class="nav-item" data-view="settings" title="Settings">
+            <span class="icon">⚙</span><span>Settings</span>
+          </button>
+        </nav>
+        <div class="sidebar-note">
+          <span>Qatar focus</span>
+          <strong>QID, RP expiry, WPS payroll, leave, EOS estimates.</strong>
+        </div>
+      </aside>
+
+      <main class="workspace">
+        <header class="topbar">
+          <div>
+            <p class="eyebrow" id="todayLabel"></p>
+            <h1 id="pageTitle">Dashboard</h1>
+            <div class="company-switcher">
+              <label>Company
+                <select id="companySelect"></select>
+              </label>
+              <button class="ghost-btn small" id="addCompanyBtn" title="Add company">+ Company</button>
+            </div>
+          </div>
+          <div class="top-actions">
+            <label class="search">
+              <span>⌕</span>
+              <input id="globalSearch" type="search" placeholder="Search employees, QID, role">
+            </label>
+            <button class="ghost-btn" id="exportBackupBtn" title="Export backup">⇩</button>
+            <button class="ghost-btn" id="importBackupBtn" title="Import backup">⇧</button>
+            <input id="backupFile" class="hidden" type="file" accept="application/json">
+            <button class="primary-btn" id="quickAddBtn">+ Employee</button>
+          </div>
+        </header>
+
+        <section class="view active" id="dashboardView">
+          <div class="metric-grid" id="metricGrid"></div>
+          <div class="dashboard-grid">
+            <section class="panel wide">
+              <div class="panel-head">
+                <div>
+                  <h2>Workforce</h2>
+                  <p>Active employees by department and contract status.</p>
+                </div>
+                <button class="ghost-btn small" data-view-jump="people">Open</button>
+              </div>
+              <div class="chart-row" id="departmentChart"></div>
+            </section>
+            <section class="panel">
+              <div class="panel-head">
+                <div>
+                  <h2>Compliance Watch</h2>
+                  <p>Documents expiring in the next 90 days.</p>
+                </div>
+                <button class="ghost-btn small" data-view-jump="documents">Review</button>
+              </div>
+              <div class="stack-list" id="expiryList"></div>
+            </section>
+            <section class="panel">
+              <div class="panel-head">
+                <div>
+                  <h2>Leave Queue</h2>
+                  <p>Pending manager approvals.</p>
+                </div>
+                <button class="ghost-btn small" data-view-jump="leave">Manage</button>
+              </div>
+              <div class="stack-list" id="leaveQueue"></div>
+            </section>
+          </div>
+        </section>
+
+        <section class="view" id="peopleView">
+          <div class="section-tools">
+            <div class="segmented" id="employeeFilters">
+              <button class="active" data-filter="all">All</button>
+              <button data-filter="active">Active</button>
+              <button data-filter="probation">Probation</button>
+              <button data-filter="expiring">Expiring docs</button>
+            </div>
+            <button class="primary-btn" id="addEmployeeBtn">+ Add employee</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>QID</th>
+                  <th>Department</th>
+                  <th>Contract</th>
+                  <th>Monthly pay</th>
+                  <th>RP expiry</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="employeeRows"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="view" id="leaveView">
+          <div class="section-tools">
+            <button class="primary-btn" id="newLeaveBtn">+ Leave request</button>
+            <button class="ghost-btn" id="exportLeaveBtn">Export CSV</button>
+          </div>
+          <div class="board" id="leaveBoard"></div>
+        </section>
+
+        <section class="view" id="payrollView">
+          <div class="payroll-layout">
+            <section class="panel">
+              <h2>Run Payroll</h2>
+              <form id="payrollForm" class="form-grid">
+                <label>Month
+                  <input type="month" id="payrollMonth" required>
+                </label>
+                <label>Working days
+                  <input type="number" id="workingDaysInput" min="1" max="31" required>
+                </label>
+                <label>Variable additions
+                  <input type="number" id="additionInput" min="0" step="50" value="0">
+                </label>
+                <label>Deductions
+                  <input type="number" id="deductionInput" min="0" step="50" value="0">
+                </label>
+                <button class="primary-btn span-2" type="submit">Generate payroll</button>
+              </form>
+            </section>
+            <section class="panel wide">
+              <div class="panel-head">
+                <div>
+                  <h2>WPS Salary File</h2>
+                  <p>Export a bank-ready CSV template for review before upload.</p>
+                </div>
+                <button class="ghost-btn" id="exportWpsBtn">Export WPS CSV</button>
+              </div>
+              <div class="table-wrap compact">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Employee</th>
+                      <th>Bank</th>
+                      <th>IBAN</th>
+                      <th>Basic</th>
+                      <th>Allowances</th>
+                      <th>Net</th>
+                    </tr>
+                  </thead>
+                  <tbody id="payrollRows"></tbody>
+                </table>
+              </div>
+            </section>
+          </div>
+        </section>
+
+        <section class="view" id="documentsView">
+          <div class="section-tools">
+            <div class="segmented" id="docFilters">
+              <button class="active" data-filter="all">All</button>
+              <button data-filter="critical">0-30 days</button>
+              <button data-filter="soon">31-90 days</button>
+              <button data-filter="valid">Valid</button>
+            </div>
+            <button class="ghost-btn" id="exportDocsBtn">Export CSV</button>
+          </div>
+          <div class="document-grid" id="documentGrid"></div>
+        </section>
+
+        <section class="view" id="settlementView">
+          <div class="settlement-grid">
+            <section class="panel">
+              <h2>End-of-Service Estimate</h2>
+              <form id="settlementForm" class="form-grid">
+                <label>Employee
+                  <select id="settlementEmployee"></select>
+                </label>
+                <label>End date
+                  <input type="date" id="settlementDate" required>
+                </label>
+                <label>Unpaid leave days
+                  <input type="number" id="unpaidLeaveDays" min="0" value="0">
+                </label>
+                <label>Other deductions
+                  <input type="number" id="settlementDeductions" min="0" value="0">
+                </label>
+                <button class="primary-btn span-2" type="submit">Calculate</button>
+              </form>
+            </section>
+            <section class="panel wide settlement-result" id="settlementResult"></section>
+          </div>
+        </section>
+
+        <section class="view" id="settingsView">
+          <section class="panel settings-panel">
+            <h2>Company Settings</h2>
+            <form id="settingsForm" class="settings-grid">
+              <label>Company name
+                <input id="companyNameInput" required>
+              </label>
+              <label>Establishment ID
+                <input id="establishmentInput" required>
+              </label>
+              <label>WPS bank code
+                <input id="bankCodeInput" required>
+              </label>
+              <label>Annual leave days
+                <input type="number" id="annualLeaveInput" min="0" max="60" required>
+              </label>
+              <label>EOS days per year
+                <input type="number" id="gratuityDaysInput" min="0" max="60" required>
+              </label>
+              <label>Document warning days
+                <input type="number" id="warningDaysInput" min="1" max="365" required>
+              </label>
+              <label>Currency
+                <input id="currencyInput" required>
+              </label>
+              <label>Default working days
+                <input type="number" id="defaultWorkingDaysInput" min="1" max="31" required>
+              </label>
+              <button class="primary-btn span-2" type="submit">Save settings</button>
+            </form>
+            <p class="fine-print">Operational defaults are editable because Qatar labour, banking, and holiday requirements can change. Confirm final rules with your legal, PRO, payroll, or bank team before production use.</p>
+          </section>
+        </section>
+      </main>
+    </div>
+
+    <dialog id="employeeDialog">
+      <form id="employeeForm" method="dialog">
+        <div class="dialog-head">
+          <h2 id="employeeDialogTitle">Add Employee</h2>
+          <button type="button" class="ghost-btn small" id="closeEmployeeDialog">×</button>
+        </div>
+        <input type="hidden" id="employeeId">
+        <div class="dialog-grid">
+          <label>Full name
+            <input id="employeeName" required>
+          </label>
+          <label>Arabic name
+            <input id="employeeArabicName" dir="rtl">
+          </label>
+          <label>QID
+            <input id="employeeQid" pattern="[0-9]{11}" title="QID should be 11 digits" required>
+          </label>
+          <label>Nationality
+            <input id="employeeNationality" required>
+          </label>
+          <label>Department
+            <input id="employeeDepartment" required>
+          </label>
+          <label>Job title
+            <input id="employeeRole" required>
+          </label>
+          <label>Contract type
+            <select id="employeeContract">
+              <option>Unlimited</option>
+              <option>Fixed-term</option>
+              <option>Probation</option>
+            </select>
+          </label>
+          <label>Status
+            <select id="employeeStatus">
+              <option>Active</option>
+              <option>Probation</option>
+              <option>On Leave</option>
+              <option>Inactive</option>
+            </select>
+          </label>
+          <label>Joining date
+            <input type="date" id="employeeJoinDate" required>
+          </label>
+          <label>Basic salary
+            <input type="number" id="employeeBasic" min="0" required>
+          </label>
+          <label>Allowances
+            <input type="number" id="employeeAllowance" min="0" required>
+          </label>
+          <label>Bank
+            <input id="employeeBank" required>
+          </label>
+          <label>IBAN
+            <input id="employeeIban" required>
+          </label>
+          <label>Mobile
+            <input id="employeeMobile" required>
+          </label>
+          <label>RP expiry
+            <input type="date" id="employeeRpExpiry" required>
+          </label>
+          <label>Passport expiry
+            <input type="date" id="employeePassportExpiry" required>
+          </label>
+          <label>Work permit expiry
+            <input type="date" id="employeePermitExpiry" required>
+          </label>
+          <label>Health card expiry
+            <input type="date" id="employeeHealthExpiry" required>
+          </label>
+        </div>
+        <div class="dialog-actions">
+          <button type="button" class="danger-btn" id="deleteEmployeeBtn">Delete</button>
+          <span></span>
+          <button type="button" class="ghost-btn" id="cancelEmployeeBtn">Cancel</button>
+          <button class="primary-btn" type="submit">Save employee</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="leaveDialog">
+      <form id="leaveForm" method="dialog">
+        <div class="dialog-head">
+          <h2>Leave Request</h2>
+          <button type="button" class="ghost-btn small" id="closeLeaveDialog">×</button>
+        </div>
+        <div class="dialog-grid slim">
+          <label>Employee
+            <select id="leaveEmployee" required></select>
+          </label>
+          <label>Type
+            <select id="leaveType">
+              <option>Annual</option>
+              <option>Sick</option>
+              <option>Unpaid</option>
+              <option>Emergency</option>
+            </select>
+          </label>
+          <label>Start
+            <input type="date" id="leaveStart" required>
+          </label>
+          <label>End
+            <input type="date" id="leaveEnd" required>
+          </label>
+          <label>Reason
+            <input id="leaveReason">
+          </label>
+        </div>
+        <div class="dialog-actions right">
+          <button type="button" class="ghost-btn" id="cancelLeaveBtn">Cancel</button>
+          <button class="primary-btn" type="submit">Submit request</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="companyDialog">
+      <form id="companyForm" method="dialog">
+        <div class="dialog-head">
+          <h2 id="companyDialogTitle">Add Company</h2>
+          <button type="button" class="ghost-btn small" id="closeCompanyDialog">x</button>
+        </div>
+        <input type="hidden" id="companyId">
+        <div class="dialog-grid slim">
+          <label>Company name
+            <input id="companyDialogName" required>
+          </label>
+          <label>Establishment ID
+            <input id="companyDialogEstablishment" required>
+          </label>
+          <label>WPS bank code
+            <input id="companyDialogBank" required>
+          </label>
+          <label>Currency
+            <input id="companyDialogCurrency" value="QAR" required>
+          </label>
+        </div>
+        <div class="dialog-actions right">
+          <button type="button" class="ghost-btn" id="cancelCompanyBtn">Cancel</button>
+          <button class="primary-btn" type="submit">Save company</button>
+        </div>
+      </form>
+    </dialog>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <script src="app.js"></script>
+  </body>
+</html>
